@@ -2,12 +2,15 @@
 #define SDL_MAIN_USE_CALLBACKS
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <string.h>
+#include "main.h"
+#include "coffee-main.h"
 
 #define SOL_Y   256-27+5        //montre ou le perso marche pour que ce sois plus simple d'afficher les objet par apport au sol
 
 
 typedef struct 
-{
+    {
     int ax;
     int ay;
 
@@ -16,14 +19,14 @@ typedef struct
 }Hitbox;
 
 typedef struct
-{
+    {
     float x;
     float y;
 }Pos;
 
 
 typedef struct 
-{
+    {
     SDL_Texture *ciel;
     SDL_Texture *bg_3;
     SDL_Texture *bg_2;
@@ -46,7 +49,7 @@ typedef struct
 
  
 typedef struct
-{
+    {
     
     SDL_Texture *idle[4];
     SDL_Texture *walk[8];
@@ -61,7 +64,7 @@ typedef struct
 
 
 typedef struct 
-{
+    {
     int blocked_left;
     int blocked_right;
     int onObject;
@@ -76,14 +79,14 @@ typedef struct
 }All_state;
 
 typedef struct
-{
+    {
     SDL_Texture *texture[2];
     SDL_FRect rect;
     Hitbox hitbox;
 }Button;
 
 typedef struct
-{
+    {
     SDL_Texture *nemesis;
 
     Button achiv;
@@ -106,7 +109,7 @@ typedef struct
 
 
 typedef struct
-{
+    {
     Pos pos;
     SDL_FRect rect;
     Hitbox hitbox;
@@ -115,14 +118,14 @@ typedef struct
 }Interactiv_Object;
 
 typedef struct
-{
+    {
     SDL_Texture *texture;
     int which;
     SDL_FRect rect;
 }Object_In_Hand;
 
 typedef struct
-{
+    {
     int money;
     int sanity;
     int energy;
@@ -130,7 +133,7 @@ typedef struct
 
 
 typedef struct
-{
+    {
     SDL_Texture *end_coffee_UID;
     SDL_FRect rect_end_coffee_UID;
 
@@ -155,19 +158,19 @@ typedef struct
 
 
 typedef struct
-{
+    {
     Pos pos;
 }Camera;
 
 typedef struct
-{
+    {
     float x;
     float y;
 }Mouse;
 
 
 typedef struct
-{
+    {
     
     Sprite_texture textures;
     SDL_Texture *texture_actuel;
@@ -184,7 +187,7 @@ typedef struct
 }Sprite;
 
 typedef struct 
-{
+    {
     SDL_FRect rect;
     Pos pos;
     SDL_Texture *texture;
@@ -195,7 +198,7 @@ typedef struct
 }Objet;
 
 typedef struct 
-{
+    {
     bool running;
     bool fullscreen;
     bool paused;
@@ -251,7 +254,7 @@ float gestionTemp(App *app);
 void animation(App *app, float deltaTime);
 
 bool checkCollisionX(App *app, int i);
-bool checkCollisionY(App *app, int i);
+void checkCollisionY(App *app, int i);
 int checkCollisionInteractiv(App *app);
 
 void hitboxRefrech(App *app);
@@ -276,8 +279,8 @@ void render_basicUID(App *app); //render les level, money etc
 
 
 
-SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
-{
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]){
+    SDL_Log("heellooo");
     App *app = SDL_calloc(1, sizeof(App));
     if (!app)
     {
@@ -287,7 +290,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     if(!SDL_Init(SDL_INIT_VIDEO))
     {
-        SDL_Log("SDL_Init: %s", SDL_GetError);
+        SDL_Log("SDL_Init: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
     int largeur = 512;
@@ -390,7 +393,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     app->mizuki.heading = 0;
     app->mizuki.all_state.blocked_left = 0;
     app->mizuki.all_state.blocked_right = 0;
-/* [ax,ay] _______
+    /* [ax,ay] _______
     |            |
     |            |
     |            |
@@ -412,7 +415,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     app->menu.play.rect.h = 12*1.3f;
     app->menu.play.rect.w = 58*1.3f;
-    app->menu.play.rect.x = app->background.rect_ciel.w/2+app->background.rect_ciel.w/9+        128/2   -   58*1.3f/2;
+    app->menu.play.rect.x = app->background.rect_ciel.w/2+app->background.rect_ciel.w/9+        128.0f/2.0f   -   58*1.3f/2.0f;
     app->menu.play.rect.y = 110;
     app->menu.play.hitbox.ax = app->menu.play.rect.x;
     app->menu.play.hitbox.ay = app->menu.play.rect.y;
@@ -507,7 +510,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
     app->mizuki.textures.attack1[2] = create_texture(app, "Asset/attack1--3.bmp");
     app->mizuki.textures.attack1[3] = create_texture(app, "Asset/attack1--4.bmp");
     app->mizuki.textures.attack1[4] = create_texture(app, "Asset/attack1--5.bmp");
-*/
+    */
     app->mizuki.textures.sprint[0] = create_texture(app, "Asset/mizuki/sprint0.bmp");
     app->mizuki.textures.sprint[1] = create_texture(app, "Asset/mizuki/sprint1.bmp");
     app->mizuki.textures.sprint[2] = create_texture(app, "Asset/mizuki/sprint2.bmp");
@@ -544,7 +547,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
     for (int i = 0 ; i < app->nbrObjet ; i++)
     {
-        if (app->allObjets[i].path != "none")
+        if (strcmp(app->allObjets[i].path,"none"))
         {
             app->allObjets[i].texture = create_texture(app, app->allObjets[i].path);
         }
@@ -569,8 +572,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[])
 
 
 
-SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
-{
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event){
     
     App *app = appstate;
 
@@ -602,12 +604,16 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 
 
     case SDL_EVENT_MOUSE_MOTION:
-        float x,y;
+    {                               //C aime pas quand il y a des def de var jsute apres une case donc on met des accolade pour regler ca :)
+        float x = 0;
+        float y = 0;
         SDL_RenderCoordinatesFromWindow(app->renderer, event->motion.x, event->motion.y,  &x,  &y);
         app->mouse.x = x;
         app->mouse.y = y;
         app->current_button = button_check(app, event);
         break;
+    }
+        
     default:
         break;
     }
@@ -623,8 +629,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
 }
 
 
-SDL_AppResult SDL_AppIterate(void *appstate)
-{
+SDL_AppResult SDL_AppIterate(void *appstate){
     App *app = appstate;
     //gestion du temp.
     Uint64 frameStart = SDL_GetTicks();
@@ -671,8 +676,7 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
 //------------- MY FUNCTIONS --------------------------------------------
 
-void keyHandle(SDL_Event *event, App *app)
-{
+void keyHandle(SDL_Event *event, App *app){
 
     if (app->current_scene == 2)
     {
@@ -685,6 +689,8 @@ void keyHandle(SDL_Event *event, App *app)
             break;
         case SDL_SCANCODE_ESCAPE:
             app->running = false;
+
+        break;
 
 
         //main city:    
@@ -754,14 +760,13 @@ void keyHandle(SDL_Event *event, App *app)
     }
 }
 
-void Update_game (App *app, float deltaTime)
-{
+void Update_game (App *app, float deltaTime){
+
     hitboxRefrech(app);
     app->current_interactiv = checkCollisionInteractiv(app);
     
 
     const bool *keys = SDL_GetKeyboardState(NULL);
-    static int n = 0;
     
     if (keys[SDL_SCANCODE_D])
     {
@@ -871,8 +876,7 @@ void Update_game (App *app, float deltaTime)
 }
 
 
-void Render_game(App *app, float deltaTime)
-{
+void Render_game(App *app, float deltaTime){
     animation(app, deltaTime);
     background_animation(app);
     camera_animation(app);
@@ -882,22 +886,22 @@ void Render_game(App *app, float deltaTime)
     SDL_RenderClear(app->renderer);
 
     if(!SDL_RenderTexture(app->renderer, app->background.ciel, NULL, &app->background.rect_ciel)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
 
     if(!SDL_RenderTexture(app->renderer, app->background.bg_3, NULL, &app->background.rect_bg3)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
 
     if(!SDL_RenderTexture(app->renderer, app->background.bg_2, NULL, &app->background.rect_bg2)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
 
     if(!SDL_RenderTexture(app->renderer, app->background.bg_1, NULL, &app->background.rect_bg1)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
 
@@ -905,12 +909,12 @@ void Render_game(App *app, float deltaTime)
 
 
     if(!SDL_RenderTexture(app->renderer, app->background.sol, NULL, &app->background.rect_sol)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
  
     if(!SDL_RenderTexture(app->renderer, app->cafee.texture , NULL, &app->cafee.rect)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
  
@@ -918,13 +922,13 @@ void Render_game(App *app, float deltaTime)
     if (app->mizuki.heading == 0)
     {
         if(!SDL_RenderTexture(app->renderer, app->mizuki.texture_actuel, NULL, &app->mizuki.rect)){
-            SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+            SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
             app->running = false;
         } 
     } else
     {
         if(!SDL_RenderTextureRotated(app->renderer, app->mizuki.texture_actuel, NULL, &app->mizuki.rect, 0, NULL, SDL_FLIP_HORIZONTAL)){
-            SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+            SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
             app->running = false;
         }
     }
@@ -932,10 +936,10 @@ void Render_game(App *app, float deltaTime)
     
     for (int i = 0 ; i < app->nbrObjet ; i++)
     {
-        if (app->allObjets[i].path != "none")
+        if (strcmp(app->allObjets[i].path,"none"))
         {
             if(!SDL_RenderTexture(app->renderer, app->allObjets[i].texture, NULL, &app->allObjets[i].rect)){
-                SDL_Log("in Render(),object %d, SDL_RenderTexture: %s",i, SDL_GetError);
+                SDL_Log("in Render(),object %d, SDL_RenderTexture: %s",i, SDL_GetError());
                 app->running = false;
             }
         }
@@ -947,7 +951,7 @@ void Render_game(App *app, float deltaTime)
 
     /*
     if(!SDL_RenderTexture(app->renderer, app->background.forground, NULL, &app->background.rect_forground)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
     */
@@ -956,8 +960,7 @@ void Render_game(App *app, float deltaTime)
     
 }
 
-float gestionTemp(App *app)
-{
+float gestionTemp(App *app){
     
 
         Uint64 currentTime = SDL_GetTicks();
@@ -991,8 +994,7 @@ float gestionTemp(App *app)
         
 }
 
-void animation(App *app, float deltaTime)
-{
+void animation(App *app, float deltaTime){
     #define idle_speed 1
     #define walk_speed 0.13f
     #define sprint_speed 0.07f
@@ -1010,7 +1012,7 @@ void animation(App *app, float deltaTime)
 
     //SDL_Log("hitbox cafee\n\tax:%d\n\tbx:%d", app->cafee.hitbox.ax, app->cafee.hitbox.bx);
     //SDL_Log("hitbox mi\n\tax:%d\n\tbx:%d", app->mizuki.hitbox.ax, app->mizuki.hitbox.bx);
-//idle
+    //idle
     
     if (app->mizuki.all_state.state == 0)
     {
@@ -1027,7 +1029,7 @@ void animation(App *app, float deltaTime)
         }
     }
     
-//walk
+    //walk
     
     if (app->mizuki.all_state.state == 1)
     {
@@ -1121,7 +1123,7 @@ void animation(App *app, float deltaTime)
   
     
 
-//jump
+    //jump
    if (app->mizuki.all_state.state == 2)
    {
         n=0;
@@ -1171,22 +1173,20 @@ void animation(App *app, float deltaTime)
         }
     }
 
-//attack
+    //attack
     if (app->mizuki.all_state.state == 5){
         app->mizuki.texture_actuel = app->mizuki.textures.attack1[3];
     }
 }
 
-void animation_by_frame(App *app)
-{
+void animation_by_frame(App *app){
 
 }
 
 
 
 
-void AppDestroy(App *app)
-{
+void AppDestroy(App *app){
     SDL_Log("\n[DEBUG] AppDestroy called.\n\n");
     if (!app) return;
 
@@ -1217,8 +1217,7 @@ void AppDestroy(App *app)
     SDL_free(app);
 }
 
-int checkCollisionInteractiv(App *app)
-{
+int checkCollisionInteractiv(App *app){
     if (app->mizuki.hitbox.bx > app->cafee.hitbox.ax        &&      app->mizuki.hitbox.ax < app->cafee.hitbox.bx        &&      app->mizuki.hitbox.by > app->cafee.hitbox.ay       &&       app->mizuki.hitbox.ay < app->cafee.hitbox.by   ) 
     {
         //faire apparaitre un indicateur qu'on peut entrer dans le batiment pkus tard
@@ -1230,8 +1229,7 @@ int checkCollisionInteractiv(App *app)
     
 }
 
-bool checkCollisionX(App *app, int i)
-{
+bool checkCollisionX(App *app, int i){
      if (i == 0)
     {                                   //au debut on initalise tout a 0. 
         app->mizuki.all_state.blocked_left = 0;
@@ -1262,12 +1260,12 @@ bool checkCollisionX(App *app, int i)
         return true;
     }
     
+    return false;
    
 }
 
 
-bool checkCollisionY(App *app, int i)
-{
+void checkCollisionY(App *app, int i){
     static int onObjet = 0;
     //si au moin un pixel de mizuki est dans le carré (par x ou y) (sauf sur les coté, j'ai mit du mou sinon quand elle saute a coter d'un block elle est compter comme dedans)
     if (  app->mizuki.hitbox.by > app->allObjets[i].hitbox.ay        &&       app->mizuki.hitbox.ay < app->allObjets[i].hitbox.by     &&       app->mizuki.hitbox.bx > app->allObjets[i].hitbox.ax+3        &&      app->mizuki.hitbox.ax < app->allObjets[i].hitbox.bx-3     ) //si le coté droit de mizuki est devant le cote gauche de objet et coté droit mizuki derrier cote gauche
@@ -1310,8 +1308,7 @@ bool checkCollisionY(App *app, int i)
     
 }
 
-void create_object(App *app, int h, int w, int x, int y, char* path)
-{
+void create_object(App *app, int h, int w, int x, int y, char* path){
     
     app->allObjets[app->nbrObjet].rect.h = h;
     app->allObjets[app->nbrObjet].rect.w = w;
@@ -1330,14 +1327,13 @@ void create_object(App *app, int h, int w, int x, int y, char* path)
     app->nbrObjet++;
 }
 
-SDL_Texture* create_texture(App *app, char *path)
-{
+SDL_Texture* create_texture(App *app, char *path){
     SDL_Texture *texture;
     SDL_Surface *surface = SDL_LoadBMP(path);
     texture = SDL_CreateTextureFromSurface(app->renderer, surface);
     if(!texture)
     {
-        SDL_Log("SDL_Init, 1: %s", SDL_GetError());
+        SDL_Log("create_texture, path: %s: %s", path, SDL_GetError());
         app->running = false;
     }
     SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
@@ -1345,8 +1341,7 @@ SDL_Texture* create_texture(App *app, char *path)
 
 }
 
-SDL_Texture* create_texturePNG(App *app, char *path)
-{
+SDL_Texture* create_texturePNG(App *app, char *path){
     SDL_Texture *texture;
     SDL_Surface *surface = SDL_LoadPNG(path);
     texture = SDL_CreateTextureFromSurface(app->renderer, surface);
@@ -1475,17 +1470,17 @@ void Menu_uid(App *app)
 
 
     if(!SDL_RenderTexture(app->renderer, app->menu.bg, NULL, &app->window_rect)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
 
     if(!SDL_RenderTexture(app->renderer, app->menu.nemesis, NULL, &app->menu.rect_nemesis)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
     
     if(!SDL_RenderTexture(app->renderer, app->menu.play.texture[0], NULL, &app->menu.play.rect)){
-        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;
     }
     
@@ -1656,6 +1651,8 @@ int coffee_init(App* app)
     app->all_coffee.food_slot.texture[0] = create_texture(app, "Asset/coffee_shop/foodSlot.bmp");
 
     app->current_scene = 2; //on passe a scene 2 donc c'est coffee main qui va se faire appeler maintenant.
+
+    return 1;
 }
 
 void coffe_hitbox_refresh(App* app)
@@ -1670,6 +1667,7 @@ int coffee_main(App* app, float deltaTime)
 
         app->all_coffee.minuteur -= deltaTime;
     
+        return 1;
 }
 
 
@@ -1679,23 +1677,23 @@ void coffee_render(App *app)
     SDL_RenderClear(app->renderer);
 
     if(!SDL_RenderTexture(app->renderer, app->all_coffee.bg , NULL, &app->all_coffee.coffee_rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
 
     if(!SDL_RenderTexture(app->renderer, app->all_coffee.tableau , NULL, &app->all_coffee.coffee_rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
 
     if(!SDL_RenderTexture(app->renderer, app->all_coffee.table , NULL, &app->all_coffee.coffee_rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
 
     if(!SDL_RenderTexture(app->renderer, app->all_coffee.cake_oven , NULL, &app->all_coffee.coffee_rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
     
     if(!SDL_RenderTexture(app->renderer, app->all_coffee.food_slot.texture[0] , NULL, &app->all_coffee.food_slot.rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
 
         SDL_SetRenderDrawColor(app->renderer, 72, 221, 215, 0xFF);
@@ -1710,7 +1708,7 @@ void coffee_render(App *app)
     if (app->all_coffee.current_food_slot_texture != NULL)
     {
         if(!SDL_RenderTexture(app->renderer, app->all_coffee.current_food_slot_texture , NULL, &app->all_coffee.food_slot.rect)){
-            SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+            SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
             app->running = false;}
     }
     
@@ -1720,7 +1718,7 @@ void coffee_render(App *app)
     if (app->all_coffee.object_in_hand.which != 0)
     {
         if(!SDL_RenderTexture(app->renderer, app->all_coffee.object_in_hand.texture , NULL, &app->all_coffee.object_in_hand.rect)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
     }
 
@@ -1730,7 +1728,7 @@ void coffee_render(App *app)
     {
        
         if(!SDL_RenderTexture(app->renderer, app->all_coffee.end_coffee_UID , NULL, &app->all_coffee.rect_end_coffee_UID)){
-        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError);
+        SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}     //show end coffee UID
     }
    
