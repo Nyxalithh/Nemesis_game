@@ -1,12 +1,14 @@
 #include "coffee-main.h"
 #include "main.h"
+#include <SDL3/SDL_log.h>
+#include <SDL3/SDL_render.h>
 
 
 
 int coffee_init(App* app){ 
     SDL_Log("[DEBUG] coffee init!\n\tcreation des texture!");
 
-    app->all_coffee.minuteur = 1;
+    app->all_coffee.minuteur = 60;
     
     app->all_coffee.rect_end_coffee_UID.h = 512/2.5f;
     app->all_coffee.rect_end_coffee_UID.w = 376/2.5f;
@@ -17,11 +19,9 @@ int coffee_init(App* app){
     app->player.money = 0;
     app->player.sanity = 70; //70 sur 100
 
-    app->all_coffee.orders[0] = "RASPBERRY CAKE";
-    app->all_coffee.orders[1] = "BLUEBERRY CAKE";
-    app->all_coffee.orders[2] = "STRAWBERRY CAKE";
 
-    app->all_coffee.current_food_slot_texture = NULL;
+
+    app->all_coffee.food_slot.object.texture = NULL;
 
     app->all_coffee.object_in_hand.which = 0;
 
@@ -57,14 +57,14 @@ int coffee_init(App* app){
     app->all_coffee.raspberry_cake.hitbox.bx = app->all_coffee.raspberry_cake.rect.x    +   app->all_coffee.raspberry_cake.rect.w;
     app->all_coffee.raspberry_cake.hitbox.by = app->all_coffee.raspberry_cake.rect.y    +   app->all_coffee.raspberry_cake.rect.h;
 
-    app->all_coffee.food_slot.rect.h = 29;
-    app->all_coffee.food_slot.rect.w = 64;  //pas *2 car j'ai petre un peu abuser sur la taille
-    app->all_coffee.food_slot.rect.x = 68*2; 
-    app->all_coffee.food_slot.rect.y = 80*2;    //*2 car il faut que se soit proportionnelle au bg
-    app->all_coffee.food_slot.hitbox.ax = app->all_coffee.food_slot.rect.x;
-    app->all_coffee.food_slot.hitbox.ay = app->all_coffee.food_slot.rect.y;
-    app->all_coffee.food_slot.hitbox.bx = app->all_coffee.food_slot.rect.x    +   app->all_coffee.food_slot.rect.w;
-    app->all_coffee.food_slot.hitbox.by = app->all_coffee.food_slot.rect.y    +   app->all_coffee.food_slot.rect.h;
+    app->all_coffee.food_slot.food_slot.rect.h = 29;
+    app->all_coffee.food_slot.food_slot.rect.w = 64;  //pas *2 car j'ai petre un peu abuser sur la taille
+    app->all_coffee.food_slot.food_slot.rect.x = 68*2; 
+    app->all_coffee.food_slot.food_slot.rect.y = 80*2;    //*2 car il faut que se soit proportionnelle au bg
+    app->all_coffee.food_slot.food_slot.hitbox.ax = app->all_coffee.food_slot.food_slot.rect.x;
+    app->all_coffee.food_slot.food_slot.hitbox.ay = app->all_coffee.food_slot.food_slot.rect.y;
+    app->all_coffee.food_slot.food_slot.hitbox.bx = app->all_coffee.food_slot.food_slot.rect.x    +   app->all_coffee.food_slot.food_slot.rect.w;
+    app->all_coffee.food_slot.food_slot.hitbox.by = app->all_coffee.food_slot.food_slot.rect.y    +   app->all_coffee.food_slot.food_slot.rect.h;
 
 
 
@@ -80,7 +80,7 @@ int coffee_init(App* app){
     app->all_coffee.raspberry_cake.texture = create_texture(app, "Asset/coffee_shop/cake_framboise.bmp");
     app->all_coffee.strawberry_cake.texture = create_texture(app, "Asset/coffee_shop/cake_strawberry.bmp");
 
-    app->all_coffee.food_slot.texture[0] = create_texture(app, "Asset/coffee_shop/foodSlot.bmp");
+    app->all_coffee.food_slot.food_slot.texture[0] = create_texture(app, "Asset/coffee_shop/foodSlot.bmp");
 
     app->current_scene = 2; //on passe a scene 2 donc c'est coffee main qui va se faire appeler maintenant.
 
@@ -93,9 +93,17 @@ void coffe_hitbox_refresh(App* app){
 
 int coffee_main(App* app, float deltaTime){
         coffee_render(app);
-        coffee_update(app);
 
-        app->all_coffee.minuteur -= deltaTime;
+        if (app->all_coffee.minuteur >=0)   //le jeu continue tant qu'on a encore du temp (on laisse le jeu render prq faut que ce sois en bg qm)
+        {
+            coffee_update(app);
+            app->all_coffee.minuteur -= deltaTime;
+        } else {
+            end_coffee(app);
+        }
+        
+
+        
     
         return 1;
 }
@@ -121,7 +129,7 @@ void coffee_render(App *app){
         SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
     
-    if(!SDL_RenderTexture(app->renderer, app->all_coffee.food_slot.texture[0] , NULL, &app->all_coffee.food_slot.rect)){
+    if(!SDL_RenderTexture(app->renderer, app->all_coffee.food_slot.food_slot.texture[0] , NULL, &app->all_coffee.food_slot.food_slot.rect)){
         SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
         app->running = false;}
 
@@ -134,9 +142,9 @@ void coffee_render(App *app){
         render_basicUID(app);
 
 
-    if (app->all_coffee.current_food_slot_texture != NULL)
+    if (app->all_coffee.food_slot.object.texture != NULL)
     {
-        if(!SDL_RenderTexture(app->renderer, app->all_coffee.current_food_slot_texture , NULL, &app->all_coffee.food_slot.rect)){
+        if(!SDL_RenderTexture(app->renderer, app->all_coffee.food_slot.object.texture , NULL, &app->all_coffee.food_slot.object.rect)){
             SDL_Log("in coffee_Render(), SDL_RenderTexture: %s", SDL_GetError());
             app->running = false;}
     }
@@ -166,6 +174,8 @@ void coffee_render(App *app){
 }
 
 void coffee_update(App *app){
+    update_order(app);
+
     switch (app->current_button_action)
     {
     case 10:  //blueberrycake
@@ -185,9 +195,37 @@ void coffee_update(App *app){
         break; 
 
     case 13:  //food slot
-        app->all_coffee.current_food_slot_texture = app->all_coffee.object_in_hand.texture;
-        app->all_coffee.object_in_hand.which  = 0;
+    
+        if (app->all_coffee.food_slot.object.texture == NULL)       //si le truc est vide..
+        {
+            app->all_coffee.food_slot.object.texture = app->all_coffee.object_in_hand.texture;
+            app->all_coffee.food_slot.object.rect = app->all_coffee.object_in_hand.rect;
+            app->all_coffee.food_slot.which = app->all_coffee.object_in_hand.which;
+            app->all_coffee.object_in_hand.which  = 0;
+        } else {
+            if (app->all_coffee.object_in_hand.which == 0)   //si on a rien dans la main au moment de cliquer et que ya qqch
+            {
+                app->all_coffee.food_slot.object.texture = NULL;
+                app->all_coffee.food_slot.object.rect = app->all_coffee.object_in_hand.rect;
+                app->all_coffee.object_in_hand.which  = app->all_coffee.food_slot.which;
+                app->all_coffee.food_slot.which = 0;
+            } else {                                        //sinon on a qqch dans la main dans ce cas sa les switch
+                int n;
+                SDL_Texture *s;
+                s = app->all_coffee.food_slot.object.texture;
+                app->all_coffee.food_slot.object.texture = app->all_coffee.object_in_hand.texture;
+                app->all_coffee.object_in_hand.texture = s;
+                app->all_coffee.food_slot.object.rect = app->all_coffee.object_in_hand.rect;
+                n = app->all_coffee.object_in_hand.which;   //save la valeur pour la reatribuer jsute apres
+                app->all_coffee.object_in_hand.which  = app->all_coffee.food_slot.which;
+                app->all_coffee.food_slot.which = n;
+            }
+            
+            
+        }
+
         
+        app->current_button_action = 0;
         break; 
     default:
         break;
@@ -205,7 +243,7 @@ void coffeeDestroy(App *app){
     SDL_DestroyTexture(app->all_coffee.blueberry_cake.texture);
     SDL_DestroyTexture(app->all_coffee.raspberry_cake.texture);
     SDL_DestroyTexture(app->all_coffee.strawberry_cake.texture);
-    SDL_DestroyTexture(app->all_coffee.food_slot.texture[0]);
+    SDL_DestroyTexture(app->all_coffee.food_slot.food_slot.texture[0]);
 
     SDL_Log("[DEBUG] destroy coffee texture");
 }
@@ -215,10 +253,33 @@ void coffeeKeyHandle(App *app, SDL_Event *event){
     {
 
     case SDL_SCANCODE_RETURN:
+        
         SDL_Log("sending order !");
         break;
     
     default:
         break;
     }
+}
+
+
+void update_order(App *app){
+    int choice;
+    char* order_choice[3];
+    order_choice[0] = "RASPBERRY CAKE";
+    order_choice[1] = "BLUEBERRY CAKE";
+    order_choice[2] = "STRAWBERRY CAKE";
+    
+
+
+    choice = SDL_rand(3);
+    app->all_coffee.orders[0] = order_choice[choice];
+    choice = SDL_rand(3);
+    app->all_coffee.orders[1] = order_choice[choice];
+    choice = SDL_rand(3);
+    app->all_coffee.orders[2] = order_choice[choice];
+}
+
+void end_coffee(App *app){
+    
 }

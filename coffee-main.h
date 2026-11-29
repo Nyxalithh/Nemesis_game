@@ -9,5 +9,7 @@ void coffee_render(App *app);
 void coffee_update(App *app);
 void coffeeDestroy(App *app);
 void coffeeKeyHandle(App *app, SDL_Event *event);
+void update_order(App *app);
+void end_coffee(App *app);
 
 #endif

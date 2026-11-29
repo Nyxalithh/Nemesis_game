@@ -116,6 +116,11 @@ typedef struct{
     int energy;
 }Player;
 
+typedef struct{
+    int which;
+    Button food_slot;
+    Interactiv_Object object;
+}Food_Slot;
 
 typedef struct{
     SDL_Texture *end_coffee_UID;
@@ -127,17 +132,22 @@ typedef struct{
     SDL_Texture *bg;
     SDL_Texture *tableau;
     SDL_Texture *table;
-    Button food_slot;
-    SDL_Texture *current_food_slot_texture;
+    
+    Food_Slot food_slot;
 
     char *orders[10];
+    
 
+    
     SDL_Texture *cake_oven;
     Interactiv_Object blueberry_cake;
     Interactiv_Object strawberry_cake;
     Interactiv_Object raspberry_cake;
 
     Object_In_Hand object_in_hand;
+
+
+    int num_sold;
 }Coffee;
 
 

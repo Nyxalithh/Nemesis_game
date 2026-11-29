@@ -18,11 +18,9 @@
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]){
     SDL_Log("heellooo");
     App *app = SDL_calloc(1, sizeof(App));
-    if (!app)
-    {
+    if (!app){
         SDL_Log("SDL_Init: %s", SDL_GetError());
-        return SDL_APP_FAILURE;
-    }
+        return SDL_APP_FAILURE;}
 
     if(!SDL_Init(SDL_INIT_VIDEO))
     {
@@ -1237,8 +1235,7 @@ void Menu_uid(App *app)
 
 
 
-int button_check(App *app, SDL_Event *event)    //check sur quel button est la souris.
-{
+int button_check(App *app, SDL_Event *event){    //check sur quel button est la souris.
     
     
     switch (app->current_scene)
@@ -1269,9 +1266,9 @@ int button_check(App *app, SDL_Event *event)    //check sur quel button est la s
             
             return 12;   //objet raspberrycake
         }
-        if (app->mouse.y > app->all_coffee.food_slot.hitbox.ax      &&       app->mouse.y < app->all_coffee.food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot.hitbox.bx)
+        if (app->mouse.y > app->all_coffee.food_slot.food_slot.hitbox.ax      &&       app->mouse.y < app->all_coffee.food_slot.food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot.food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot.food_slot.hitbox.bx)
         {
-            
+        
             return 13;   //objet food slot
         }
         break;
