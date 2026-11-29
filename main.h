@@ -133,7 +133,7 @@ typedef struct{
     SDL_Texture *tableau;
     SDL_Texture *table;
     
-    Food_Slot food_slot;
+    Food_Slot food_slot[3];
 
     char *orders[10];
     

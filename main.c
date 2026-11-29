@@ -1251,26 +1251,37 @@ int button_check(App *app, SDL_Event *event){    //check sur quel button est la 
         break;
     case 2: //coffee
         
-        if (app->mouse.y > app->all_coffee.blueberry_cake.hitbox.ax      &&       app->mouse.y < app->all_coffee.blueberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.blueberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.blueberry_cake.hitbox.bx)
+        if (app->mouse.y > app->all_coffee.blueberry_cake.hitbox.ay      &&       app->mouse.y < app->all_coffee.blueberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.blueberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.blueberry_cake.hitbox.bx)
         {
             
             return 10;   //objet bluberrycake
         } 
-        if (app->mouse.y > app->all_coffee.strawberry_cake.hitbox.ax      &&       app->mouse.y < app->all_coffee.strawberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.strawberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.strawberry_cake.hitbox.bx)
+        if (app->mouse.y > app->all_coffee.strawberry_cake.hitbox.ay      &&       app->mouse.y < app->all_coffee.strawberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.strawberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.strawberry_cake.hitbox.bx)
         {
             
             return 11;   //objet strawberrycake
         }
-        if (app->mouse.y > app->all_coffee.raspberry_cake.hitbox.ax      &&       app->mouse.y < app->all_coffee.raspberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.raspberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.raspberry_cake.hitbox.bx)
+        if (app->mouse.y > app->all_coffee.raspberry_cake.hitbox.ay      &&       app->mouse.y < app->all_coffee.raspberry_cake.hitbox.by     &&       app->mouse.x > app->all_coffee.raspberry_cake.hitbox.ax        &&      app->mouse.x < app->all_coffee.raspberry_cake.hitbox.bx)
         {
             
             return 12;   //objet raspberrycake
         }
-        if (app->mouse.y > app->all_coffee.food_slot.food_slot.hitbox.ax      &&       app->mouse.y < app->all_coffee.food_slot.food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot.food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot.food_slot.hitbox.bx)
-        {
         
+        if (app->mouse.y > app->all_coffee.food_slot[0].food_slot.hitbox.ay      &&       app->mouse.y < app->all_coffee.food_slot[0].food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot[0].food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot[0].food_slot.hitbox.bx)
+        {  
+            
             return 13;   //objet food slot
         }
+        if (app->mouse.y > app->all_coffee.food_slot[1].food_slot.hitbox.ay      &&       app->mouse.y < app->all_coffee.food_slot[1].food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot[1].food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot[1].food_slot.hitbox.bx)
+        {  
+            return 14;   //objet food slot
+        }
+        if (app->mouse.y > app->all_coffee.food_slot[2].food_slot.hitbox.ay      &&       app->mouse.y < app->all_coffee.food_slot[2].food_slot.hitbox.by     &&       app->mouse.x > app->all_coffee.food_slot[2].food_slot.hitbox.ax        &&      app->mouse.x < app->all_coffee.food_slot[2].food_slot.hitbox.bx)
+        {  
+            return 15;   //objet food slot
+        }
+          
+        
         break;
     default:
         break;
